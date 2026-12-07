@@ -1,4 +1,4 @@
-name: MY HERO - Part 1 - 15 Min Video - Python Se
+name: MY HERO - Part 1 - 15 Min - FULL AUTO
 
 on:
   workflow_dispatch:
@@ -10,75 +10,154 @@ jobs:
   make-video:
     runs-on: ubuntu-latest
     steps:
-      - name: 1 - Code Lana
+      - name: 1 - Code Lana - AUTO
         uses: actions/checkout@v4
 
-      - name: 2 - Python Setup
+      - name: 2 - Python Setup - AUTO
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: 3 - FFmpeg + Python Wale Tools
+      - name: 3 - Sab Tools Install - AUTO - MoviePy Fix Ke Sath
         run: |
-          sudo apt update
-          sudo apt install -y ffmpeg
-          pip install moviepy gTTS Pillow numpy
-          ffmpeg -version
-          echo "✅ Sab Ready Hai!"
+          sudo apt update -y
+          sudo apt install -y ffmpeg fonts-dejavu-core
+          pip install --upgrade pip
+          pip install "moviepy==1.0.3" gTTS Pillow numpy imageio-ffmpeg imageio
+          python3 -c "from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips; print('✅ moviepy 1.0.3 OK - AUTO FIX HO GAYA!')"
+          ffmpeg -version | head -n 2
+          echo "✅ SAB TOOLS READY - AUTO!"
 
-      - name: 4 - Part 1 Video Banao - 15 Min
+      - name: 4 - Part 1 Video Banao - FULL AUTO - 15 Min
         run: |
           python3 << 'PYEOF'
-          from PIL import Image, ImageDraw
+          import os, textwrap
+          from PIL import Image, ImageDraw, ImageFont
           from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
           from gtts import gTTS
-          import os
 
           os.makedirs("scenes", exist_ok=True)
           os.makedirs("audio", exist_ok=True)
+          print("🎬 MY HERO Part 1 - FULL AUTO START!")
+
+          def get_font(size):
+              for p in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]:
+                  try:
+                      if os.path.exists(p):
+                          return ImageFont.truetype(p, size)
+                  except:
+                      pass
+              return ImageFont.load_default()
 
           scenes = [
-              ("scene1.jpg", "Ayan - Raat - Baarish Me Budhe Ki Madad Karta Hai", "Sab guzar rahe hain... Koi ruk nahi raha... Main kaise guzar jaun?", 120),
-              ("scene2.jpg", "Budha Asli Roop Me - Power Deta Hai", "Ayan... Tumne insaaniyat bachayi hai... Ye power tumhari hai! Tumhe 5 log chunne honge!", 180),
-              ("scene3.jpg", "5 Log - Zara Hamza Ali Mahnoor Usman - Team Banti Hai", "Agar hum saath rahe to hum haar nahi sakte!", 300),
-              ("scene4.jpg", "Pehli Training - Chhat Pe - Sab Hanste Hain", "Bhai... Main to ab Superman ban gaya!", 180),
-              ("scene5.jpg", "END - Laal Gubbara - Annabelle - Darawni Hansi", "Hi... Khelna hai...?", 120),
+              {
+                  "file": "scene1.jpg",
+                  "head": "MY HERO - PART 1 - SCENE 1",
+                  "title": "Ayan - Raat - Baarish Me",
+                  "sub": "Budhe Ki Madad Karta Hai",
+                  "dialog": "Sab guzar rahe hain... Koi ruk nahi raha... Main kaise guzar jaun? Main madad karunga!",
+                  "dur": 120,
+                  "bg": (10, 10, 40),
+                  "accent": (0, 229, 255),
+              },
+              {
+                  "file": "scene2.jpg",
+                  "head": "MY HERO - PART 1 - SCENE 2",
+                  "title": "Budha Asli Roop Me Aaya",
+                  "sub": "Power Deta Hai - 5 Log Chunno!",
+                  "dialog": "Ayan... Tumne insaaniyat bachayi hai... Ye power tumhari hai! Tumhe 5 log chunne honge! Bada khatra aa raha hai!",
+                  "dur": 180,
+                  "bg": (40, 20, 0),
+                  "accent": (255, 180, 0),
+              },
+              {
+                  "file": "scene3.jpg",
+                  "head": "MY HERO - PART 1 - SCENE 3",
+                  "title": "5 Log - Team Banti Hai",
+                  "sub": "Zara - Hamza - Ali - Mahnoor - Usman",
+                  "dialog": "Agar hum saath rahe to hum haar nahi sakte! Hum sab mil ke ladenge!",
+                  "dur": 300,
+                  "bg": (0, 30, 10),
+                  "accent": (0, 255, 120),
+              },
+              {
+                  "file": "scene4.jpg",
+                  "head": "MY HERO - PART 1 - SCENE 4",
+                  "title": "Pehli Training - Chhat Pe",
+                  "sub": "Sab Hanste Hain - Power Try Karte Hain",
+                  "dialog": "Bhai... Main to ab Superman ban gaya! Dekho meri power!",
+                  "dur": 180,
+                  "bg": (20, 0, 40),
+                  "accent": (255, 0, 200),
+              },
+              {
+                  "file": "scene5.jpg",
+                  "head": "MY HERO - PART 1 - SCENE 5 - END TWIST",
+                  "title": "Laal Gubbara - Annabelle",
+                  "sub": "Darawni Hansi - Pennywise Aa Raha Hai!",
+                  "dialog": "Hi... Khelna hai...? Main aa gaya hoon...",
+                  "dur": 120,
+                  "bg": (40, 0, 0),
+                  "accent": (255, 0, 0),
+              },
           ]
 
           clips = []
-          for i, (img, title, dialog, dur) in enumerate(scenes, 1):
-              print(f"Scene {i} bana raha hun - {title}")
-              im = Image.new("RGB", (1280, 720), (0, 0, 20))
+          total = 0
+          for i, s in enumerate(scenes, 1):
+              print(f"🎬 Scene {i} bana raha hun - {s['title']} - {s['dur']} sec")
+              W, H = 1280, 720
+              im = Image.new("RGB", (W, H), s["bg"])
               d = ImageDraw.Draw(im)
-              d.rectangle([0, 0, 1280, 100], fill=(0, 229, 255))
-              d.text((40, 30), f"MY HERO - Part 1 - Scene {i}", fill=(0, 0, 0))
-              d.text((40, 300), title, fill=(255, 255, 255))
-              d.text((40, 400), dialog, fill=(0, 229, 255))
-              d.text((40, 650), f"Scene {i} - {dur} sec", fill=(150, 150, 150))
-              im.save(f"scenes/{img}")
+              d.rectangle([0, 0, W, 90], fill=s["accent"])
+              d.text((40, 25), s["head"], font=get_font(28), fill=(0, 0, 0))
+              cx, cy = 640, 340
+              for r in range(120, 0, -10):
+                  d.ellipse([cx-r, cy-r, cx+r, cy+r], outline=s["accent"], width=3)
+              d.ellipse([cx-60, cy-60, cx+60, cy+60], fill=s["accent"])
+              d.text((cx-25, cy-20), "AYAN", font=get_font(28), fill=(0, 0, 0))
+              d.text((40, 520), s["title"], font=get_font(38), fill=(255, 255, 255))
+              d.text((40, 570), s["sub"], font=get_font(26), fill=s["accent"])
+              wrapped = textwrap.fill(s["dialog"], width=60)
+              d.text((40, 610), wrapped, font=get_font(20), fill=(255, 255, 255))
+              d.text((40, 680), f"Scene {i} - {s['dur']} sec - MY HERO Part 1", font=get_font(18), fill=(150, 150, 150))
+              im.save(f"scenes/{s['file']}")
+              print(f"✅ Image ban gayi - {s['file']}")
 
+              audio = None
               try:
-                  tts = gTTS(dialog, lang='en')
+                  print(f"🔊 Awaz bana raha hun - Scene {i}")
+                  tts = gTTS(s["dialog"], lang='en', slow=False)
                   tts.save(f"audio/scene{i}.mp3")
                   audio = AudioFileClip(f"audio/scene{i}.mp3")
+                  print(f"✅ Awaz ban gayi - Scene {i}")
               except Exception as e:
-                  print(f"Awaz me masla Scene {i}: {e}")
-                  audio = None
+                  print(f"⚠️ Awaz me masla Scene {i}: {e}")
 
-              clip = ImageClip(f"scenes/{img}").set_duration(dur)
+              clip = ImageClip(f"scenes/{s['file']}").set_duration(s["dur"])
+              clip = clip.set_fps(24)
               if audio:
-                  clip = clip.set_audio(audio.loop(duration=dur))
+                  try:
+                      clip = clip.set_audio(audio.loop(duration=s["dur"]))
+                  except Exception as e:
+                      print(f"Audio loop masla: {e}")
               clips.append(clip)
+              total += s["dur"]
+              print(f"✅ Clip ready - Scene {i} - Total {total} sec")
 
-          print("Sab Scene Jor Raha Hun...")
+          print(f"🎬 Sab Jor Raha Hun - Total {total} sec")
           final = concatenate_videoclips(clips, method="compose")
-          final.write_videofile("MY_HERO_Part1_15Min.mp4", fps=24, codec="libx264", audio_codec="aac")
-          print("✅ HO GAYA! Part 1 Ban Gaya!")
+          final.write_videofile("MY_HERO_Part1_15Min.mp4", fps=24, codec="libx264", audio_codec="aac", preset="medium", threads=4, logger=None)
+          print("✅✅✅ HO GAYA! Part 1 Ban Gaya - FULL AUTO!")
           PYEOF
+          echo "--- VIDEO CHECK ---"
           ls -lh *.mp4
+          echo "✅ VIDEO READY!"
 
-      - name: 5 - Video Download Ke Liye Do
+      - name: 5 - Video Upload - AUTO
         uses: actions/upload-artifact@v4
         with:
-          name: MY-HERO-Part1-15Min
+          name: MY-HERO-Part1-15Min-FULL-AUTO
           path: MY_HERO_Part1_15Min.mp4
+          if-no-files-found: error
+          retention-days: 30
