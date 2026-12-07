@@ -2,6 +2,9 @@ name: MY HERO - Part 1 - 15 Min Video - Python Se
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   make-video:
@@ -26,15 +29,14 @@ jobs:
       - name: 4 - Part 1 Video Banao - 15 Min
         run: |
           python3 << 'PYEOF'
-          from PIL import Image, ImageDraw, ImageFont
-          from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips, CompositeVideoClip, TextClip
+          from PIL import Image, ImageDraw
+          from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
           from gtts import gTTS
           import os
 
           os.makedirs("scenes", exist_ok=True)
           os.makedirs("audio", exist_ok=True)
 
-          # Scene List - Part 1 Ke 5 Scene
           scenes = [
               ("scene1.jpg", "Ayan - Raat - Baarish Me Budhe Ki Madad Karta Hai", "Sab guzar rahe hain... Koi ruk nahi raha... Main kaise guzar jaun?", 120),
               ("scene2.jpg", "Budha Asli Roop Me - Power Deta Hai", "Ayan... Tumne insaaniyat bachayi hai... Ye power tumhari hai! Tumhe 5 log chunne honge!", 180),
@@ -46,7 +48,6 @@ jobs:
           clips = []
           for i, (img, title, dialog, dur) in enumerate(scenes, 1):
               print(f"Scene {i} bana raha hun - {title}")
-              # 1. Image Banao - Black Background + Title
               im = Image.new("RGB", (1280, 720), (0, 0, 20))
               d = ImageDraw.Draw(im)
               d.rectangle([0, 0, 1280, 100], fill=(0, 229, 255))
@@ -56,7 +57,6 @@ jobs:
               d.text((40, 650), f"Scene {i} - {dur} sec", fill=(150, 150, 150))
               im.save(f"scenes/{img}")
 
-              # 2. Awaz Banao - gTTS Se
               try:
                   tts = gTTS(dialog, lang='en')
                   tts.save(f"audio/scene{i}.mp3")
@@ -65,10 +65,8 @@ jobs:
                   print(f"Awaz me masla Scene {i}: {e}")
                   audio = None
 
-              # 3. Image + Awaz = Clip
               clip = ImageClip(f"scenes/{img}").set_duration(dur)
               if audio:
-                  # Awaz ko loop karke poora duration bhar do
                   clip = clip.set_audio(audio.loop(duration=dur))
               clips.append(clip)
 
