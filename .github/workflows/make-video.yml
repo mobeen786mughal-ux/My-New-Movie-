@@ -1,0 +1,86 @@
+name: MY HERO - Part 1 - 15 Min Video - Python Se
+
+on:
+  workflow_dispatch:
+
+jobs:
+  make-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1 - Code Lana
+        uses: actions/checkout@v4
+
+      - name: 2 - Python Setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 3 - FFmpeg + Python Wale Tools
+        run: |
+          sudo apt update
+          sudo apt install -y ffmpeg
+          pip install moviepy gTTS Pillow numpy
+          ffmpeg -version
+          echo "✅ Sab Ready Hai!"
+
+      - name: 4 - Part 1 Video Banao - 15 Min
+        run: |
+          python3 << 'PYEOF'
+          from PIL import Image, ImageDraw, ImageFont
+          from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips, CompositeVideoClip, TextClip
+          from gtts import gTTS
+          import os
+
+          os.makedirs("scenes", exist_ok=True)
+          os.makedirs("audio", exist_ok=True)
+
+          # Scene List - Part 1 Ke 5 Scene
+          scenes = [
+              ("scene1.jpg", "Ayan - Raat - Baarish Me Budhe Ki Madad Karta Hai", "Sab guzar rahe hain... Koi ruk nahi raha... Main kaise guzar jaun?", 120),
+              ("scene2.jpg", "Budha Asli Roop Me - Power Deta Hai", "Ayan... Tumne insaaniyat bachayi hai... Ye power tumhari hai! Tumhe 5 log chunne honge!", 180),
+              ("scene3.jpg", "5 Log - Zara Hamza Ali Mahnoor Usman - Team Banti Hai", "Agar hum saath rahe to hum haar nahi sakte!", 300),
+              ("scene4.jpg", "Pehli Training - Chhat Pe - Sab Hanste Hain", "Bhai... Main to ab Superman ban gaya!", 180),
+              ("scene5.jpg", "END - Laal Gubbara - Annabelle - Darawni Hansi", "Hi... Khelna hai...?", 120),
+          ]
+
+          clips = []
+          for i, (img, title, dialog, dur) in enumerate(scenes, 1):
+              print(f"Scene {i} bana raha hun - {title}")
+              # 1. Image Banao - Black Background + Title
+              im = Image.new("RGB", (1280, 720), (0, 0, 20))
+              d = ImageDraw.Draw(im)
+              d.rectangle([0, 0, 1280, 100], fill=(0, 229, 255))
+              d.text((40, 30), f"MY HERO - Part 1 - Scene {i}", fill=(0, 0, 0))
+              d.text((40, 300), title, fill=(255, 255, 255))
+              d.text((40, 400), dialog, fill=(0, 229, 255))
+              d.text((40, 650), f"Scene {i} - {dur} sec", fill=(150, 150, 150))
+              im.save(f"scenes/{img}")
+
+              # 2. Awaz Banao - gTTS Se
+              try:
+                  tts = gTTS(dialog, lang='en')
+                  tts.save(f"audio/scene{i}.mp3")
+                  audio = AudioFileClip(f"audio/scene{i}.mp3")
+              except Exception as e:
+                  print(f"Awaz me masla Scene {i}: {e}")
+                  audio = None
+
+              # 3. Image + Awaz = Clip
+              clip = ImageClip(f"scenes/{img}").set_duration(dur)
+              if audio:
+                  # Awaz ko loop karke poora duration bhar do
+                  clip = clip.set_audio(audio.loop(duration=dur))
+              clips.append(clip)
+
+          print("Sab Scene Jor Raha Hun...")
+          final = concatenate_videoclips(clips, method="compose")
+          final.write_videofile("MY_HERO_Part1_15Min.mp4", fps=24, codec="libx264", audio_codec="aac")
+          print("✅ HO GAYA! Part 1 Ban Gaya!")
+          PYEOF
+          ls -lh *.mp4
+
+      - name: 5 - Video Download Ke Liye Do
+        uses: actions/upload-artifact@v4
+        with:
+          name: MY-HERO-Part1-15Min
+          path: MY_HERO_Part1_15Min.mp4
